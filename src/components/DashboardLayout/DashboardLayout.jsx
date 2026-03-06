@@ -1,16 +1,25 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Sidebar from '../Sidebar';
 import useAuth from '../../hooks/useAuth';
 import styles from './DashboardLayout.module.css';
 
 const DashboardLayout = ({ children, pageTitle = '' }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const { user, logout } = useAuth();
 
   const toggleSidebar = () => {
     setIsCollapsed(!isCollapsed);
+  };
+
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
+
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false);
   };
 
   const getRoleBadgeColor = (role) => {
@@ -34,10 +43,20 @@ const DashboardLayout = ({ children, pageTitle = '' }) => {
 
   return (
     <div className={styles.layout}>
-      <Sidebar isCollapsed={isCollapsed} onToggle={toggleSidebar} />
+      <Sidebar 
+        isCollapsed={isCollapsed} 
+        onToggle={toggleSidebar}
+        isMobileOpen={isMobileMenuOpen}
+        onMobileClose={closeMobileMenu}
+      />
       
       <div className={`${styles.mainContent} ${isCollapsed ? styles.collapsed : ''}`}>
         <header className={styles.header}>
+          {/* Mobile Menu Button */}
+          <button onClick={toggleMobileMenu} className={styles.mobileMenuButton}>
+            ☰
+          </button>
+
           {pageTitle ? (
             <h1 className={styles.pageTitle}>{pageTitle}</h1>
           ) : (
