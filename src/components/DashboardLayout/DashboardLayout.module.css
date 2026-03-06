@@ -1,7 +1,7 @@
 .layout {
   display: flex;
   min-height: 100vh;
-  background-color: white;
+  background-color: var(--bg-primary);
 }
 
 .mainContent {
@@ -17,13 +17,16 @@
 }
 
 .header {
-  background-color: white;
+  background-color: var(--bg-primary);
   padding: 1rem 2rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px var(--shadow);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 .mobileMenuButton {
@@ -40,7 +43,7 @@
 .pageTitle {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -48,8 +51,8 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background-color: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
   border-radius: 0.5rem;
   padding: 0.625rem 1rem;
   flex: 1;
@@ -57,7 +60,7 @@
 }
 
 .searchBar svg {
-  color: #9ca3af;
+  color: var(--text-secondary);
   flex-shrink: 0;
 }
 
@@ -66,19 +69,40 @@
   background: none;
   outline: none;
   font-size: 0.9375rem;
-  color: #1f2937;
+  color: var(--text-primary);
   width: 100%;
   font-family: inherit;
 }
 
 .searchInput::placeholder {
-  color: #9ca3af;
+  color: var(--text-secondary);
 }
 
 .headerActions {
   display: flex;
   align-items: center;
   gap: 1.5rem;
+}
+
+.darkModeButton {
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 0.375rem;
+  transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.darkModeButton:hover {
+  background-color: var(--bg-hover);
+}
+
+.darkModeButton svg {
+  display: block;
 }
 
 .notificationButton {
@@ -93,7 +117,7 @@
 }
 
 .notificationButton:hover {
-  background-color: #f3f4f6;
+  background-color: var(--bg-hover);
 }
 
 .badge {
@@ -121,7 +145,7 @@
   gap: 0.75rem;
   padding: 0.5rem 0.75rem;
   background: none;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-color);
   border-radius: 0.5rem;
   cursor: pointer;
   transition: all 0.2s;
@@ -129,8 +153,8 @@
 }
 
 .profileButton:hover {
-  background-color: #f9fafb;
-  border-color: #d1d5db;
+  background-color: var(--bg-hover);
+  border-color: var(--border-hover);
 }
 
 .avatar {
@@ -156,7 +180,7 @@
 .userName {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-primary);
   white-space: nowrap;
 }
 
@@ -168,17 +192,17 @@
 
 .dropdownArrow {
   font-size: 0.625rem;
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 .profileMenu {
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
   border-radius: 0.5rem;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 6px var(--shadow);
   min-width: 180px;
   overflow: hidden;
   z-index: 1001;
@@ -189,7 +213,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  color: #374151;
+  color: var(--text-primary);
   text-decoration: none;
   background: none;
   border: none;
@@ -202,7 +226,7 @@
 }
 
 .menuItem:hover {
-  background-color: #f9fafb;
+  background-color: var(--bg-hover);
 }
 
 .menuItem:last-child {
@@ -217,7 +241,7 @@
   flex: 1;
   padding: 2rem;
   overflow-y: auto;
-  background-color: #f9fafb;
+  background-color: var(--bg-secondary);
 }
 
 /* Responsive Design */

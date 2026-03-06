@@ -1,15 +1,23 @@
-import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../../components/DashboardLayout';
+import { getDashboardConfig } from '../../config/dashboardConfig';
 import * as Icons from '../../components/Icons';
 import styles from './Dashboard.module.css';
 
-const SuperAdminDashboard = () => {
-  const stats = [
-    { icon: 'UsersIcon', label: 'Total Users', value: '1,234', trend: 12.5, isPositive: true },
-    { icon: 'StoreIcon', label: 'Active Sellers', value: '89', trend: 8.3, isPositive: true },
-    { icon: 'OrdersIcon', label: 'Total Orders', value: '456', trend: -3.2, isPositive: false },
-    { icon: 'EarningsIcon', label: 'Revenue', value: 'UGX 45.6M', trend: 15.7, isPositive: true },
-  ];
+const Dashboard = () => {
+  const navigate = useNavigate();
+  
+  // Get user from localStorage
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const config = getDashboardConfig(user);
+
+  if (!config) {
+    return (
+      <DashboardLayout pageTitle="">
+        <div>Loading dashboard...</div>
+      </DashboardLayout>
+    );
+  }
 
   const revenueData = [
     { month: 'Jan', value: 28 },
@@ -29,13 +37,6 @@ const SuperAdminDashboard = () => {
     { month: 'Jun', value: 1234 },
   ];
 
-  const quickActions = [
-    { icon: 'UsersIcon', label: 'Add New User', color: '#1e88e5' },
-    { icon: 'StoreIcon', label: 'Approve Seller', color: '#1e88e5' },
-    { icon: 'SettingsIcon', label: 'System Settings', color: '#1e88e5' },
-    { icon: 'OrdersIcon', label: 'View Reports', color: '#1e88e5' },
-  ];
-
   const renderIcon = (iconName) => {
     const IconComponent = Icons[iconName];
     return IconComponent ? <IconComponent /> : null;
@@ -44,12 +45,61 @@ const SuperAdminDashboard = () => {
   const maxRevenue = Math.max(...revenueData.map(d => d.value));
   const maxUsers = Math.max(...userGrowthData.map(d => d.value));
 
+  // Get chart titles based on user role
+  const getChartTitles = () => {
+    if (user?.role === 'customer') {
+      return {
+        chart1Title: 'Spending Overview',
+        chart1Subtitle: 'Your spending over time (UGX Thousands)',
+        chart2Title: 'Order Activity',
+        chart2Subtitle: 'Number of orders placed'
+      };
+    } else if (user?.role === 'seller') {
+      return {
+        chart1Title: 'Sales Overview',
+        chart1Subtitle: 'Your sales over time (UGX Millions)',
+        chart2Title: 'Product Performance',
+        chart2Subtitle: 'Products sold over time'
+      };
+    } else if (user?.role === 'staff' && user?.staffType === 'delivery') {
+      return {
+        chart1Title: 'Delivery Earnings',
+        chart1Subtitle: 'Your earnings over time (UGX Thousands)',
+        chart2Title: 'Deliveries Completed',
+        chart2Subtitle: 'Number of deliveries'
+      };
+    } else if (user?.role === 'staff' && user?.staffType === 'support') {
+      return {
+        chart1Title: 'Tickets Resolved',
+        chart1Subtitle: 'Support tickets resolved over time',
+        chart2Title: 'Response Time Trend',
+        chart2Subtitle: 'Average response time (minutes)'
+      };
+    } else if (user?.role === 'staff' && user?.staffType === 'coordinator') {
+      return {
+        chart1Title: 'Orders Processed',
+        chart1Subtitle: 'Orders processed over time',
+        chart2Title: 'Delivery Assignments',
+        chart2Subtitle: 'Deliveries assigned per month'
+      };
+    } else {
+      return {
+        chart1Title: 'Revenue Overview',
+        chart1Subtitle: 'Last 6 months (UGX Millions)',
+        chart2Title: 'Activity Trend',
+        chart2Subtitle: 'Performance over time'
+      };
+    }
+  };
+
+  const chartTitles = getChartTitles();
+
   return (
     <DashboardLayout pageTitle="">
       <div className={styles.dashboard}>
         {/* Stats Cards */}
         <div className={styles.statsGrid}>
-          {stats.map((stat, index) => (
+          {config.stats.map((stat, index) => (
             <div key={index} className={styles.statCard}>
               <div className={styles.statIcon}>
                 {renderIcon(stat.icon)}
@@ -57,15 +107,17 @@ const SuperAdminDashboard = () => {
               <div className={styles.statInfo}>
                 <div className={styles.statLabel}>{stat.label}</div>
                 <div className={styles.statValue}>{stat.value}</div>
-                <div className={`${styles.statTrend} ${stat.isPositive ? styles.trendPositive : styles.trendNegative}`}>
-                  <span className={styles.trendArrow}>
-                    {stat.isPositive ? '↑' : '↓'}
-                  </span>
-                  <span className={styles.trendValue}>
-                    {Math.abs(stat.trend)}%
-                  </span>
-                  <span className={styles.trendLabel}>vs last month</span>
-                </div>
+                {stat.trend !== undefined && (
+                  <div className={`${styles.statTrend} ${stat.isPositive ? styles.trendPositive : styles.trendNegative}`}>
+                    <span className={styles.trendArrow}>
+                      {stat.isPositive ? '↑' : '↓'}
+                    </span>
+                    <span className={styles.trendValue}>
+                      {Math.abs(stat.trend)}%
+                    </span>
+                    <span className={styles.trendLabel}>vs last month</span>
+                  </div>
+                )}
               </div>
             </div>
           ))}
@@ -76,8 +128,8 @@ const SuperAdminDashboard = () => {
           {/* Revenue Chart */}
           <div className={styles.chartCard}>
             <div className={styles.chartHeader}>
-              <h3 className={styles.chartTitle}>Revenue Overview</h3>
-              <span className={styles.chartSubtitle}>Last 6 months (UGX Millions)</span>
+              <h3 className={styles.chartTitle}>{chartTitles.chart1Title}</h3>
+              <span className={styles.chartSubtitle}>{chartTitles.chart1Subtitle}</span>
             </div>
             <div className={styles.chartContainer}>
               <div className={styles.barChart}>
@@ -98,11 +150,11 @@ const SuperAdminDashboard = () => {
             </div>
           </div>
 
-          {/* User Growth Chart */}
+          {/* Activity Trend Chart */}
           <div className={styles.chartCard}>
             <div className={styles.chartHeader}>
-              <h3 className={styles.chartTitle}>User Growth</h3>
-              <span className={styles.chartSubtitle}>Total users over time</span>
+              <h3 className={styles.chartTitle}>{chartTitles.chart2Title}</h3>
+              <span className={styles.chartSubtitle}>{chartTitles.chart2Subtitle}</span>
             </div>
             <div className={styles.chartContainer}>
               <div className={styles.lineChart}>
@@ -140,8 +192,12 @@ const SuperAdminDashboard = () => {
         <div className={styles.quickActionsSection}>
           <h3 className={styles.sectionTitle}>Quick Actions</h3>
           <div className={styles.quickActionsGrid}>
-            {quickActions.map((action, index) => (
-              <button key={index} className={styles.actionButton}>
+            {config.quickActions.map((action, index) => (
+              <button 
+                key={index} 
+                className={styles.actionButton}
+                onClick={() => navigate(action.path)}
+              >
                 <div className={styles.actionIcon}>
                   {renderIcon(action.icon)}
                 </div>
@@ -155,4 +211,4 @@ const SuperAdminDashboard = () => {
   );
 };
 
-export default SuperAdminDashboard;
+export default Dashboard;
