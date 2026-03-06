@@ -1,0 +1,61 @@
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.iconWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.small .iconWrapper svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.medium .iconWrapper svg {
+  width: 3rem;
+  height: 3rem;
+}
+
+.large .iconWrapper svg {
+  width: 4rem;
+  height: 4rem;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.subtitle {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+.small .title {
+  font-size: 1.125rem;
+}
+
+.small .subtitle {
+  font-size: 0.75rem;
+}
+
+.large .title {
+  font-size: 2rem;
+}
+
+.large .subtitle {
+  font-size: 1rem;
+}
