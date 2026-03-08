@@ -15,6 +15,15 @@
   margin: 0 0 2rem 0;
 }
 
+.successMessage {
+  background-color: #d1fae5;
+  color: #065f46;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid #6ee7b7;
+}
+
 .profileGrid {
   display: grid;
   grid-template-columns: 300px 1fr;
@@ -51,6 +60,14 @@
   font-weight: 700;
   font-size: 3rem;
   color: white;
+}
+
+.avatarImage {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #e5e7eb;
 }
 
 .changePhotoBtn {
@@ -166,7 +183,7 @@
   padding: 2rem;
   border-radius: 0.5rem;
   box-shadow: 0 1px 3px var(--shadow);
-  grid-column: 2;
+  grid-column: 1 / -1;
 }
 
 .securityItem {
@@ -174,11 +191,13 @@
   justify-content: space-between;
   align-items: center;
   padding: 1.25rem 0;
-  border-bottom: 1px solid var(--border-color);
 }
 
-.securityItem:last-child {
-  border-bottom: none;
+.passwordForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-top: 1rem;
 }
 
 .securityLabel {
@@ -215,10 +234,6 @@
   .profileGrid {
     grid-template-columns: 1fr;
   }
-
-  .securityCard {
-    grid-column: 1;
-  }
 }
 
 @media (max-width: 768px) {
@@ -251,5 +266,56 @@
 
   .formActions button {
     width: 100%;
+  }
+}
+
+/* Loading State */
+.loadingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  gap: 1rem;
+}
+
+.loadingContainer p {
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+/* Modal Content */
+.modalContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  min-width: 320px;
+  text-align: center;
+}
+
+.modalTitle {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.modalText {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.successIcon {
+  animation: scaleIn 0.3s ease-out;
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
   }
 }

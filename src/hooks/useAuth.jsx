@@ -7,7 +7,11 @@ import { auth, db } from '../config/firebase';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    // Initialize user from localStorage immediately
+    const cachedUser = localStorage.getItem('user');
+    return cachedUser ? JSON.parse(cachedUser) : null;
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -15,7 +19,19 @@ export const AuthProvider = ({ children }) => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
         try {
-          // Get user data from Firestore
+          // Check if user data is in localStorage first
+          const cachedUser = localStorage.getItem('user');
+          if (cachedUser) {
+            const userData = JSON.parse(cachedUser);
+            // Verify the cached user matches the current Firebase user
+            if (userData.uid === firebaseUser.uid) {
+              setUser(userData);
+              setLoading(false);
+              return;
+            }
+          }
+
+          // Get user data from Firestore only if not cached
           const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
           
           if (userDoc.exists()) {
@@ -42,8 +58,20 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
     });
 
+    // Listen for user updates from profile page
+    const handleUserUpdate = () => {
+      const cachedUser = localStorage.getItem('user');
+      if (cachedUser) {
+        setUser(JSON.parse(cachedUser));
+      }
+    };
+    window.addEventListener('userUpdated', handleUserUpdate);
+
     // Cleanup subscription
-    return () => unsubscribe();
+    return () => {
+      unsubscribe();
+      window.removeEventListener('userUpdated', handleUserUpdate);
+    };
   }, []);
 
   const login = async (email, password) => {
@@ -95,10 +123,31 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const refreshUser = async () => {
+    if (auth.currentUser) {
+      try {
+        const userDoc = await getDoc(doc(db, 'users', auth.currentUser.uid));
+        if (userDoc.exists()) {
+          const userData = {
+            uid: auth.currentUser.uid,
+            ...userDoc.data()
+          };
+          setUser(userData);
+          localStorage.setItem('user', JSON.stringify(userData));
+          return userData;
+        }
+      } catch (error) {
+        console.error('Error refreshing user data:', error);
+      }
+    }
+    return null;
+  };
+
   const value = {
     user,
     login,
     logout,
+    refreshUser,
     loading,
   };
 
