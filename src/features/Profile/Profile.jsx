@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'firebase/auth';
@@ -14,11 +15,13 @@ import styles from './Profile.module.css';
 
 const Profile = () => {
   const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showSavingModal, setShowSavingModal] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [error, setError] = useState('');
   const [profileImage, setProfileImage] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
@@ -35,6 +38,17 @@ const Profile = () => {
     newPassword: '',
     confirmPassword: '',
   });
+
+  // Redirect to login if user is not authenticated
+  useEffect(() => {
+    if (!authLoading && !user) {
+      setShowLogoutModal(true);
+      const timer = setTimeout(() => {
+        navigate('/login');
+      }, 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [user, authLoading, navigate]);
 
   // Update form data when user loads
   useEffect(() => {
@@ -102,9 +116,10 @@ const Profile = () => {
 
     try {
       // Create a reference to the file location
+      // Using profile_images/ to match mobile app structure
       const fileExtension = file.name.split('.').pop();
       const fileName = `profile_${user.uid}_${Date.now()}.${fileExtension}`;
-      const storageRef = ref(storage, `profile-images/${fileName}`);
+      const storageRef = ref(storage, `profile_images/${fileName}`);
 
       // Upload the file
       await uploadBytes(storageRef, file);
@@ -239,19 +254,28 @@ const Profile = () => {
 
   return (
     <DashboardLayout pageTitle="">
-      <div className={styles.container}>
-        <h1 className={styles.title}>My Profile</h1>
-        <p className={styles.subtitle}>Manage your account information</p>
-
-        {error && <ErrorMessage message={error} />}
-
-        {authLoading ? (
-          <div className={styles.loadingContainer}>
+      {showLogoutModal ? (
+        <Modal isOpen={showLogoutModal}>
+          <div className={styles.modalContent}>
             <LoadingSpinner />
-            <p>Loading profile...</p>
+            <h3 className={styles.modalTitle}>Logging Out</h3>
+            <p className={styles.modalText}>Redirecting to login page...</p>
           </div>
-        ) : (
-          <div className={styles.profileGrid}>
+        </Modal>
+      ) : (
+        <div className={styles.container}>
+          <h1 className={styles.title}>My Profile</h1>
+          <p className={styles.subtitle}>Manage your account information</p>
+
+          {error && <ErrorMessage message={error} />}
+
+          {authLoading || !user ? (
+            <div className={styles.loadingContainer}>
+              <LoadingSpinner />
+              <p>Loading profile...</p>
+            </div>
+          ) : (
+            <div className={styles.profileGrid}>
           {/* Profile Card */}
           <div className={styles.profileCard}>
             <div className={styles.avatarSection}>
@@ -479,7 +503,8 @@ const Profile = () => {
             </Button>
           </div>
         </Modal>
-      </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 };
