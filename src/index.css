@@ -41,3 +41,12 @@ body {
 #root {
   min-height: 100vh;
 }
+
+/* Sidebar scrollbar styling for dark mode */
+[data-theme='dark'] [data-sidebar='true']::-webkit-scrollbar-thumb {
+  background: rgba(96, 165, 250, 0.3) !important;
+}
+
+[data-theme='dark'] [data-sidebar='true']::-webkit-scrollbar-thumb:hover {
+  background: rgba(96, 165, 250, 0.5) !important;
+}

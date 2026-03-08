@@ -1,0 +1,25 @@
+import { initializeApp } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
+
+// Your Firebase configuration
+// Replace these values with your actual Firebase project credentials
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyB0FYGr9URrU2GuZboBCY1gGyOXbJLt6RQ",
+  authDomain: "campus-cart-68fb5.firebaseapp.com",
+  projectId: "campus-cart-68fb5",
+  storageBucket: "campus-cart-68fb5.firebasestorage.app",
+  messagingSenderId: "909954943991",
+  appId: "1:909954943991:web:a9a5633ef466ff05d23cf2",
+  measurementId: "G-007Z2W2DBM"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+
+// Initialize Firebase Authentication and Firestore
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+
+export default app;

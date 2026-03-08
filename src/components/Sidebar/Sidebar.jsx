@@ -37,7 +37,10 @@ const Sidebar = ({ isCollapsed, onToggle, isMobileOpen, onMobileClose }) => {
       />
 
       {/* Sidebar */}
-      <div className={`${styles.sidebar} ${isCollapsed ? styles.collapsed : ''} ${isMobileOpen ? styles.mobileOpen : ''}`}>
+      <div 
+        className={`${styles.sidebar} ${isCollapsed ? styles.collapsed : ''} ${isMobileOpen ? styles.mobileOpen : ''}`}
+        data-sidebar="true"
+      >
         {/* Logo Section */}
         <div className={styles.logoSection}>
           <div className={styles.logo}>

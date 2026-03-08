@@ -26,10 +26,6 @@ const LoginForm = ({ onSubmit, loading, error }) => {
 
   return (
     <form onSubmit={handleSubmit} className={styles.form}>
-      <div className={styles.header}>
-        <h2 className={styles.title}>LOGIN TO YOUR ACCOUNT</h2>
-      </div>
-
       {error && <ErrorMessage message={error} severity="error" />}
 
       <div className={styles.fields}>
@@ -69,6 +65,15 @@ const LoginForm = ({ onSubmit, loading, error }) => {
         <a href="/reset" className={styles.resetLink}>
           Reset Here!
         </a>
+      </div>
+
+      <div className={styles.signupLink}>
+        <p className={styles.signupText}>
+          Don't have an account?{' '}
+          <a href="/signup" className={styles.link}>
+            Sign Up
+          </a>
+        </p>
       </div>
     </form>
   );
