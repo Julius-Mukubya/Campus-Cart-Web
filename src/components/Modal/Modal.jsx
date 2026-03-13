@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import styles from './Modal.module.css';
 
-const Modal = ({ isOpen, onClose, children, showCloseButton = false }) => {
+const Modal = ({ isOpen, onClose, children, showCloseButton = false, blocking = false }) => {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -16,11 +17,23 @@ const Modal = ({ isOpen, onClose, children, showCloseButton = false }) => {
 
   if (!isOpen) return null;
 
-  return (
-    <div className={styles.overlay} onClick={onClose}>
+  const handleOverlayClick = () => {
+    if (!blocking && onClose) {
+      onClose();
+    }
+  };
+
+  const handleCloseClick = () => {
+    if (!blocking && onClose) {
+      onClose();
+    }
+  };
+
+  const modalContent = (
+    <div className={styles.overlay} onClick={handleOverlayClick}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        {showCloseButton && (
-          <button className={styles.closeButton} onClick={onClose}>
+        {showCloseButton && !blocking && (
+          <button className={styles.closeButton} onClick={handleCloseClick}>
             ×
           </button>
         )}
@@ -28,6 +41,8 @@ const Modal = ({ isOpen, onClose, children, showCloseButton = false }) => {
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 };
 
 export default Modal;

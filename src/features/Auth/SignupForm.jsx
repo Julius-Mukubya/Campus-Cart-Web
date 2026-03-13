@@ -17,7 +17,7 @@ const SignupForm = () => {
     phone: '',
     password: '',
     confirmPassword: '',
-    role: 'customer'
+    role: 'seller'
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);

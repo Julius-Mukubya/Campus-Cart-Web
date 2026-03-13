@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { doc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { db, auth } from '../../config/firebase';
+import { createUserWithEmailAndPassword, signOut } from 'firebase/auth';
+import { db, secondaryAuth } from '../../config/firebase';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
 import LoadingSpinner from '../../components/LoadingSpinner';
@@ -100,9 +100,9 @@ const UserForm = ({ user, onClose, onSave }) => {
 
         await updateDoc(userRef, updateData);
       } else {
-        // Create new user
+        // Create new user using secondary auth to avoid logging out admin
         const userCredential = await createUserWithEmailAndPassword(
-          auth,
+          secondaryAuth,
           formData.email,
           formData.password
         );
@@ -128,6 +128,9 @@ const UserForm = ({ user, onClose, onSave }) => {
         }
 
         await setDoc(doc(db, 'users', userCredential.user.uid), newUserData);
+        
+        // Sign out from secondary auth to clean up
+        await signOut(secondaryAuth);
       }
 
       setShowSavingModal(false);

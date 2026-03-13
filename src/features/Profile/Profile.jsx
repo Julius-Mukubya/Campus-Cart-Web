@@ -254,28 +254,19 @@ const Profile = () => {
 
   return (
     <DashboardLayout pageTitle="">
-      {showLogoutModal ? (
-        <Modal isOpen={showLogoutModal}>
-          <div className={styles.modalContent}>
+      <div className={styles.container}>
+        <h1 className={styles.title}>My Profile</h1>
+        <p className={styles.subtitle}>Manage your account information</p>
+
+        {error && <ErrorMessage message={error} />}
+
+        {authLoading || !user ? (
+          <div className={styles.loadingContainer}>
             <LoadingSpinner />
-            <h3 className={styles.modalTitle}>Logging Out</h3>
-            <p className={styles.modalText}>Redirecting to login page...</p>
+            <p>Loading profile...</p>
           </div>
-        </Modal>
-      ) : (
-        <div className={styles.container}>
-          <h1 className={styles.title}>My Profile</h1>
-          <p className={styles.subtitle}>Manage your account information</p>
-
-          {error && <ErrorMessage message={error} />}
-
-          {authLoading || !user ? (
-            <div className={styles.loadingContainer}>
-              <LoadingSpinner />
-              <p>Loading profile...</p>
-            </div>
-          ) : (
-            <div className={styles.profileGrid}>
+        ) : (
+          <div className={styles.profileGrid}>
           {/* Profile Card */}
           <div className={styles.profileCard}>
             <div className={styles.avatarSection}>
@@ -478,6 +469,15 @@ const Profile = () => {
           </div>
         )}
 
+        {/* Logout Modal */}
+        <Modal isOpen={showLogoutModal} blocking={true}>
+          <div className={styles.modalContent}>
+            <LoadingSpinner />
+            <h3 className={styles.modalTitle}>Logging Out</h3>
+            <p className={styles.modalText}>Redirecting to login page...</p>
+          </div>
+        </Modal>
+
         {/* Saving Modal */}
         <Modal isOpen={showSavingModal}>
           <div className={styles.modalContent}>
@@ -503,8 +503,7 @@ const Profile = () => {
             </Button>
           </div>
         </Modal>
-        </div>
-      )}
+      </div>
     </DashboardLayout>
   );
 };

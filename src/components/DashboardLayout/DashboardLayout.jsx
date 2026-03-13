@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react';
 import Sidebar from '../Sidebar';
 import useAuth from '../../hooks/useAuth';
+import Modal from '../Modal';
+import LoadingSpinner from '../LoadingSpinner';
 import styles from './DashboardLayout.module.css';
 
 const DashboardLayout = ({ children, pageTitle = '' }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const saved = localStorage.getItem('darkMode');
@@ -54,6 +57,15 @@ const DashboardLayout = ({ children, pageTitle = '' }) => {
       return user?.staffType?.charAt(0).toUpperCase() + user?.staffType?.slice(1);
     }
     return user?.role?.charAt(0).toUpperCase() + user?.role?.slice(1);
+  };
+
+  const handleLogout = async () => {
+    setShowProfileMenu(false);
+    setShowLogoutModal(true);
+    
+    setTimeout(async () => {
+      await logout();
+    }, 500);
   };
 
   return (
@@ -152,7 +164,7 @@ const DashboardLayout = ({ children, pageTitle = '' }) => {
                     <span>👤</span>
                     <span>Profile</span>
                   </button>
-                  <button onClick={logout} className={styles.menuItem}>
+                  <button onClick={handleLogout} className={styles.menuItem}>
                     <span>🚪</span>
                     <span>Logout</span>
                   </button>
@@ -166,6 +178,19 @@ const DashboardLayout = ({ children, pageTitle = '' }) => {
           {children}
         </main>
       </div>
+
+      {/* Logout Modal */}
+      <Modal isOpen={showLogoutModal} blocking={true}>
+        <div style={{ textAlign: 'center', padding: '2rem' }}>
+          <LoadingSpinner />
+          <h3 style={{ fontSize: '1.25rem', fontWeight: 600, color: '#1a1a1a', margin: '1rem 0 0.5rem 0' }}>
+            Logging Out
+          </h3>
+          <p style={{ fontSize: '0.95rem', color: '#666', margin: 0 }}>
+            Please wait...
+          </p>
+        </div>
+      </Modal>
     </div>
   );
 };
