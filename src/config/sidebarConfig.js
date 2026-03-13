@@ -76,21 +76,16 @@ export const sidebarConfig = {
     { icon: 'SettingsIcon', label: 'Settings', path: '/settings' },
     { icon: 'NotificationIcon', label: 'Notifications', path: '/notifications' },
   ],
-
-  customer: [
-    { icon: 'DashboardIcon', label: 'Home', path: '/dashboard' },
-    { icon: 'CategoriesIcon', label: 'Categories', path: '/categories' },
-    { icon: 'OrdersIcon', label: 'My Orders', path: '/orders' },
-    { icon: 'ProductsIcon', label: 'Wishlist', path: '/products' },
-    { icon: 'PaymentsIcon', label: 'Payments', path: '/payments' },
-    { icon: 'SettingsIcon', label: 'Settings', path: '/settings' },
-    { icon: 'TicketsIcon', label: 'Support', path: '/tickets' },
-  ],
 };
 
 // Helper function to get sidebar items based on user role
 export const getSidebarItems = (user) => {
   if (!user || !user.role) {
+    return [];
+  }
+
+  // Customers should not access the admin dashboard
+  if (user.role === 'customer') {
     return [];
   }
 

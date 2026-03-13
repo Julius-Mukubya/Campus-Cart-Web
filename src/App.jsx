@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './hooks/useAuth.jsx';
+import useAuth from './hooks/useAuth.jsx';
 import { LoginPage } from './features/Auth';
 import SignupPage from './features/Auth/SignupPage';
 import { Dashboard } from './features/Dashboard';
@@ -18,6 +19,55 @@ import Locations from './features/Locations/Locations';
 import Notifications from './features/Notifications/Notifications';
 import './App.css';
 
+// Protected Route Component - blocks customers from accessing dashboard
+const ProtectedRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // Redirect customers away from dashboard
+  if (user.role === 'customer') {
+    return (
+      <div style={{ 
+        display: 'flex', 
+        flexDirection: 'column', 
+        alignItems: 'center', 
+        justifyContent: 'center', 
+        height: '100vh',
+        padding: '2rem',
+        textAlign: 'center'
+      }}>
+        <h1>Access Restricted</h1>
+        <p>Customers do not have access to the admin dashboard.</p>
+        <p>This is a management portal for sellers, staff, and administrators.</p>
+        <button 
+          onClick={() => window.location.href = '/login'}
+          style={{
+            marginTop: '1rem',
+            padding: '0.75rem 1.5rem',
+            background: '#1e88e5',
+            color: 'white',
+            border: 'none',
+            borderRadius: '0.5rem',
+            cursor: 'pointer',
+            fontSize: '1rem'
+          }}
+        >
+          Back to Login
+        </button>
+      </div>
+    );
+  }
+
+  return children;
+};
+
 function App() {
   return (
     <AuthProvider>
@@ -27,21 +77,21 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           
-          {/* Main Routes - Shared by all roles */}
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/users" element={<Users />} />
-          <Route path="/sellers" element={<Sellers />} />
-          <Route path="/orders" element={<Orders />} />
-          <Route path="/payments" element={<Payments />} />
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/categories" element={<Categories />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/tickets" element={<Tickets />} />
-          <Route path="/delivery" element={<Delivery />} />
-          <Route path="/locations" element={<Locations />} />
-          <Route path="/notifications" element={<Notifications />} />
+          {/* Protected Routes - No customer access */}
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          <Route path="/users" element={<ProtectedRoute><Users /></ProtectedRoute>} />
+          <Route path="/sellers" element={<ProtectedRoute><Sellers /></ProtectedRoute>} />
+          <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+          <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
+          <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
+          <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+          <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
+          <Route path="/products" element={<ProtectedRoute><Products /></ProtectedRoute>} />
+          <Route path="/tickets" element={<ProtectedRoute><Tickets /></ProtectedRoute>} />
+          <Route path="/delivery" element={<ProtectedRoute><Delivery /></ProtectedRoute>} />
+          <Route path="/locations" element={<ProtectedRoute><Locations /></ProtectedRoute>} />
+          <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
           
           {/* Catch all */}
           <Route path="*" element={<Navigate to="/login" replace />} />
