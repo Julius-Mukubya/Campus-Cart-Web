@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import Sidebar from '../Sidebar';
+import NetworkStatus from '../NetworkStatus';
+import PersistenceStatus from '../PersistenceStatus';
 import useAuth from '../../hooks/useAuth';
 import Modal from '../Modal';
 import LoadingSpinner from '../LoadingSpinner';
@@ -103,6 +105,8 @@ const DashboardLayout = ({ children, pageTitle = '' }) => {
           )}
           
           <div className={styles.headerActions}>
+            <NetworkStatus />
+            
             <button 
               className={styles.darkModeButton}
               onClick={toggleDarkMode}
@@ -191,6 +195,9 @@ const DashboardLayout = ({ children, pageTitle = '' }) => {
           </p>
         </div>
       </Modal>
+      
+      {/* Development persistence status indicator */}
+      <PersistenceStatus />
     </div>
   );
 };

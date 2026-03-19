@@ -1,20 +1,19 @@
 import { useState, useEffect } from 'react';
 import { collection, query, orderBy, onSnapshot, doc, updateDoc, where } from 'firebase/firestore';
+import { useNavigate } from 'react-router-dom';
 import { db } from '../../config/firebase';
 import useAuth from '../../hooks/useAuth';
 import DashboardLayout from '../../components/DashboardLayout';
 import LoadingSpinner from '../../components/LoadingSpinner';
-import Modal from '../../components/Modal';
 import styles from './Orders.module.css';
 
 const Orders = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedOrder, setSelectedOrder] = useState(null);
-  const [showDetailsModal, setShowDetailsModal] = useState(false);
 
   // Status options based on user role
   const getStatusOptions = () => {
@@ -162,13 +161,7 @@ const Orders = () => {
   };
 
   const handleViewOrder = (order) => {
-    setSelectedOrder(order);
-    setShowDetailsModal(true);
-  };
-
-  const handleCloseModal = () => {
-    setShowDetailsModal(false);
-    setSelectedOrder(null);
+    navigate(`/orders/${order.id}`);
   };
 
   if (loading) {
@@ -318,117 +311,6 @@ const Orders = () => {
           </div>
         )}
 
-        {/* Order Details Modal */}
-        <Modal isOpen={showDetailsModal} onClose={handleCloseModal} showCloseButton>
-          {selectedOrder && (
-            <div className={styles.modalBody}>
-              <h2 className={styles.modalTitle}>Order Details</h2>
-              
-              <div className={styles.section}>
-                <h3>Order Information</h3>
-                <div className={styles.infoGrid}>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Order Number:</span>
-                    <span className={styles.infoValue}>{selectedOrder.orderNumber}</span>
-                  </div>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Status:</span>
-                    <span className={`${styles.statusBadge} ${getStatusBadgeClass(selectedOrder.status)}`}>
-                      {selectedOrder.status}
-                    </span>
-                  </div>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Created:</span>
-                    <span className={styles.infoValue}>{formatDate(selectedOrder.createdAt)}</span>
-                  </div>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Payment Status:</span>
-                    <span className={`${styles.paymentBadge} ${selectedOrder.paymentStatus === 'paid' ? styles.paymentPaid : styles.paymentPending}`}>
-                      {selectedOrder.paymentStatus}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.section}>
-                <h3>Customer Information</h3>
-                <div className={styles.infoGrid}>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Name:</span>
-                    <span className={styles.infoValue}>{selectedOrder.customerName}</span>
-                  </div>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Email:</span>
-                    <span className={styles.infoValue}>{selectedOrder.customerEmail}</span>
-                  </div>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Phone:</span>
-                    <span className={styles.infoValue}>{selectedOrder.customerPhone}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.section}>
-                <h3>Shipping Address</h3>
-                <div className={styles.addressBox}>
-                  <p>{selectedOrder.shippingAddress?.fullName}</p>
-                  <p>{selectedOrder.shippingAddress?.addressLine1}</p>
-                  {selectedOrder.shippingAddress?.addressLine2 && <p>{selectedOrder.shippingAddress.addressLine2}</p>}
-                  <p>{selectedOrder.shippingAddress?.city}, {selectedOrder.shippingAddress?.state}</p>
-                  <p>{selectedOrder.shippingAddress?.phone}</p>
-                </div>
-              </div>
-
-              <div className={styles.section}>
-                <h3>Order Items</h3>
-                {selectedOrder.items?.map((item, index) => (
-                  <div key={index} className={styles.orderItem}>
-                    <div className={styles.itemInfo}>
-                      <strong>{item.productName}</strong>
-                      <p>Quantity: {item.quantity} × {formatCurrency(item.price)}</p>
-                    </div>
-                    <div className={styles.itemTotal}>
-                      {formatCurrency(item.subtotal)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className={styles.section}>
-                <h3>Order Summary</h3>
-                <div className={styles.summaryBox}>
-                  <div className={styles.summaryRow}>
-                    <span>Subtotal:</span>
-                    <span>{formatCurrency(selectedOrder.subtotal)}</span>
-                  </div>
-                  <div className={styles.summaryRow}>
-                    <span>Shipping Fee:</span>
-                    <span>{formatCurrency(selectedOrder.shippingFee)}</span>
-                  </div>
-                  {selectedOrder.discount > 0 && (
-                    <div className={styles.summaryRow}>
-                      <span>Discount:</span>
-                      <span>-{formatCurrency(selectedOrder.discount)}</span>
-                    </div>
-                  )}
-                  <div className={`${styles.summaryRow} ${styles.totalRow}`}>
-                    <span><strong>Total:</strong></span>
-                    <span><strong>{formatCurrency(selectedOrder.total)}</strong></span>
-                  </div>
-                </div>
-              </div>
-
-              {selectedOrder.notes && (
-                <div className={styles.section}>
-                  <h3>Customer Notes</h3>
-                  <div className={styles.notesBox}>
-                    <p>{selectedOrder.notes}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </Modal>
       </div>
     </DashboardLayout>
   );

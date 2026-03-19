@@ -1,5 +1,8 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import { AuthProvider } from './hooks/useAuth.jsx';
+import { initializePersistence } from './config/persistence';
+import './utils/persistenceTest'; // Make test functions available globally
 import useAuth from './hooks/useAuth.jsx';
 import { LoginPage } from './features/Auth';
 import SignupPage from './features/Auth/SignupPage';
@@ -8,7 +11,9 @@ import { Profile } from './features/Profile';
 import Users from './features/Users/Users';
 import Sellers from './features/Sellers/Sellers';
 import Orders from './features/Orders/Orders';
+import OrderDetails from './features/Orders/OrderDetails';
 import Payments from './features/Payments/Payments';
+import TransactionDetails from './features/Payments/TransactionDetails';
 import Analytics from './features/Analytics/Analytics';
 import Settings from './features/Settings/Settings';
 import Categories from './features/Categories/Categories';
@@ -69,6 +74,11 @@ const ProtectedRoute = ({ children }) => {
 };
 
 function App() {
+  // Initialize persistence when app starts
+  useEffect(() => {
+    initializePersistence();
+  }, []);
+
   return (
     <AuthProvider>
       <Router>
@@ -83,7 +93,9 @@ function App() {
           <Route path="/users" element={<ProtectedRoute><Users /></ProtectedRoute>} />
           <Route path="/sellers" element={<ProtectedRoute><Sellers /></ProtectedRoute>} />
           <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+          <Route path="/orders/:orderId" element={<ProtectedRoute><OrderDetails /></ProtectedRoute>} />
           <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
+          <Route path="/payments/:transactionId" element={<ProtectedRoute><TransactionDetails /></ProtectedRoute>} />
           <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
           <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
           <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />

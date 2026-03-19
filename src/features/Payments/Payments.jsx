@@ -1,20 +1,19 @@
 import { useState, useEffect } from 'react';
 import { collection, query, orderBy, onSnapshot, where, getDocs } from 'firebase/firestore';
+import { useNavigate } from 'react-router-dom';
 import { db } from '../../config/firebase';
 import useAuth from '../../hooks/useAuth';
 import DashboardLayout from '../../components/DashboardLayout';
 import LoadingSpinner from '../../components/LoadingSpinner';
-import Modal from '../../components/Modal';
 import styles from './Payments.module.css';
 
 const Payments = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [selectedTransaction, setSelectedTransaction] = useState(null);
-  const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [stats, setStats] = useState({
     totalRevenue: 0,
     pendingPayments: 0,
@@ -86,13 +85,7 @@ const Payments = () => {
   });
 
   const handleViewTransaction = (transaction) => {
-    setSelectedTransaction(transaction);
-    setShowDetailsModal(true);
-  };
-
-  const handleCloseModal = () => {
-    setShowDetailsModal(false);
-    setSelectedTransaction(null);
+    navigate(`/payments/${transaction.id}`);
   };
 
   const getPaymentBadgeClass = (status) => {
@@ -291,88 +284,6 @@ const Payments = () => {
           </div>
         )}
 
-        {/* Transaction Details Modal */}
-        <Modal isOpen={showDetailsModal} onClose={handleCloseModal} showCloseButton>
-          {selectedTransaction && (
-            <div className={styles.modalBody}>
-              <h2 className={styles.modalTitle}>Transaction Details</h2>
-              
-              <div className={styles.section}>
-                <h3>Payment Information</h3>
-                <div className={styles.infoGrid}>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Order Number:</span>
-                    <span className={styles.infoValue}>{selectedTransaction.orderNumber}</span>
-                  </div>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Transaction ID:</span>
-                    <span className={styles.infoValue}>{selectedTransaction.paymentDetails?.transactionId || 'N/A'}</span>
-                  </div>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Payment Method:</span>
-                    <span className={styles.infoValue}>{selectedTransaction.paymentMethod?.replace(/_/g, ' ')}</span>
-                  </div>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Provider:</span>
-                    <span className={styles.infoValue}>{selectedTransaction.paymentDetails?.provider || 'N/A'}</span>
-                  </div>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Status:</span>
-                    <span className={`${styles.statusBadge} ${getPaymentBadgeClass(selectedTransaction.paymentStatus)}`}>
-                      {selectedTransaction.paymentStatus}
-                    </span>
-                  </div>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Payment Date:</span>
-                    <span className={styles.infoValue}>{formatDate(selectedTransaction.paymentDetails?.paidAt)}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.section}>
-                <h3>Amount Breakdown</h3>
-                <div className={styles.summaryBox}>
-                  <div className={styles.summaryRow}>
-                    <span>Subtotal:</span>
-                    <span>{formatCurrency(selectedTransaction.subtotal)}</span>
-                  </div>
-                  <div className={styles.summaryRow}>
-                    <span>Shipping Fee:</span>
-                    <span>{formatCurrency(selectedTransaction.shippingFee)}</span>
-                  </div>
-                  {selectedTransaction.discount > 0 && (
-                    <div className={styles.summaryRow}>
-                      <span>Discount:</span>
-                      <span>-{formatCurrency(selectedTransaction.discount)}</span>
-                    </div>
-                  )}
-                  <div className={`${styles.summaryRow} ${styles.totalRow}`}>
-                    <span><strong>Total Amount:</strong></span>
-                    <span><strong>{formatCurrency(selectedTransaction.total)}</strong></span>
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.section}>
-                <h3>Customer Information</h3>
-                <div className={styles.infoGrid}>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Name:</span>
-                    <span className={styles.infoValue}>{selectedTransaction.customerName}</span>
-                  </div>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Email:</span>
-                    <span className={styles.infoValue}>{selectedTransaction.customerEmail}</span>
-                  </div>
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Phone:</span>
-                    <span className={styles.infoValue}>{selectedTransaction.customerPhone}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </Modal>
       </div>
     </DashboardLayout>
   );
