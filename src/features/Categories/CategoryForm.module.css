@@ -1,7 +1,6 @@
 .formContainer {
   padding: 1.5rem;
-  max-height: 85vh;
-  overflow-y: auto;
+  /* Removed max-height and overflow-y to eliminate scroll bar */
 }
 
 .formTitle {
@@ -9,12 +8,17 @@
   font-weight: 600;
   color: #1a1a1a;
   margin: 0 0 1.5rem 0;
+  transition: color 0.2s ease;
+}
+
+[data-theme="dark"] .formTitle {
+  color: #f9fafb;
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 2rem; /* Increased gap for better spacing */
 }
 
 .section {
@@ -30,6 +34,12 @@
   margin: 0;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid #e0e0e0;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+[data-theme="dark"] .sectionTitle {
+  color: #e5e7eb;
+  border-bottom: 1px solid #4b5563;
 }
 
 .imageUpload {
@@ -97,6 +107,11 @@
   font-size: 0.9rem;
   font-weight: 500;
   color: #333;
+  transition: color 0.2s ease;
+}
+
+[data-theme="dark"] .label {
+  color: #e5e7eb;
 }
 
 .textarea {
@@ -107,11 +122,27 @@
   font-family: inherit;
   resize: vertical;
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+  background: white;
+  color: #333;
 }
 
 .textarea:focus {
   border-color: #1e88e5;
+}
+
+[data-theme="dark"] .textarea {
+  background: #374151;
+  border: 1px solid #4b5563;
+  color: #e5e7eb;
+}
+
+[data-theme="dark"] .textarea:focus {
+  border-color: #3b82f6;
+}
+
+[data-theme="dark"] .textarea::placeholder {
+  color: #9ca3af;
 }
 
 .checkboxGroup {
@@ -166,4 +197,33 @@
   display: flex;
   justify-content: center;
   margin-bottom: 1rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .formContainer {
+    padding: 1rem;
+  }
+  
+  .formTitle {
+    font-size: 1.25rem;
+  }
+  
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+  
+  .imagePreview,
+  .imagePlaceholder {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .formActions {
+    flex-direction: column;
+  }
+  
+  .modalContent {
+    padding: 1.5rem;
+  }
 }

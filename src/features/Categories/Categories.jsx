@@ -1,20 +1,17 @@
 import { useState, useEffect } from 'react';
 import { collection, query, getDocs, orderBy } from 'firebase/firestore';
+import { useNavigate } from 'react-router-dom';
 import { db } from '../../config/firebase';
 import DashboardLayout from '../../components/DashboardLayout';
 import Button from '../../components/Button';
 import LoadingSpinner from '../../components/LoadingSpinner';
-import Modal from '../../components/Modal';
-import CategoryForm from './CategoryForm';
 import CategoryTable from './CategoryTable';
 import styles from './Categories.module.css';
 
 const Categories = () => {
+  const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
@@ -24,7 +21,7 @@ const Categories = () => {
 
   const fetchCategories = async () => {
     try {
-      const q = query(collection(db, 'categories'), orderBy('order', 'asc'));
+      const q = query(collection(db, 'categories'), orderBy('sortOrder', 'asc'));
       const querySnapshot = await getDocs(q);
       const categoriesData = querySnapshot.docs.map(doc => ({
         id: doc.id,
@@ -33,30 +30,32 @@ const Categories = () => {
       setCategories(categoriesData);
     } catch (error) {
       console.error('Error fetching categories:', error);
+      // Fallback: try without ordering if sortOrder field doesn't exist
+      try {
+        const fallbackQuery = collection(db, 'categories');
+        const fallbackSnapshot = await getDocs(fallbackQuery);
+        const fallbackData = fallbackSnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        // Sort by sortOrder if it exists, otherwise by name
+        fallbackData.sort((a, b) => {
+          if (a.sortOrder && b.sortOrder) {
+            return a.sortOrder - b.sortOrder;
+          }
+          return (a.name || '').localeCompare(b.name || '');
+        });
+        setCategories(fallbackData);
+      } catch (fallbackError) {
+        console.error('Error with fallback query:', fallbackError);
+      }
     } finally {
       setLoading(false);
     }
   };
 
   const handleAddCategory = () => {
-    setSelectedCategory(null);
-    setShowAddModal(true);
-  };
-
-  const handleEditCategory = (category) => {
-    setSelectedCategory(category);
-    setShowEditModal(true);
-  };
-
-  const handleCloseModals = () => {
-    setShowAddModal(false);
-    setShowEditModal(false);
-    setSelectedCategory(null);
-  };
-
-  const handleCategorySaved = () => {
-    fetchCategories();
-    handleCloseModals();
+    navigate('/categories/add');
   };
 
   const filteredCategories = categories.filter(category => {
@@ -113,27 +112,10 @@ const Categories = () => {
         ) : (
           <CategoryTable 
             categories={filteredCategories}
-            onEdit={handleEditCategory}
             onRefresh={fetchCategories}
           />
         )}
 
-        {/* Add Category Modal */}
-        <Modal isOpen={showAddModal} onClose={handleCloseModals} showCloseButton>
-          <CategoryForm 
-            onClose={handleCloseModals}
-            onSave={handleCategorySaved}
-          />
-        </Modal>
-
-        {/* Edit Category Modal */}
-        <Modal isOpen={showEditModal} onClose={handleCloseModals} showCloseButton>
-          <CategoryForm 
-            category={selectedCategory}
-            onClose={handleCloseModals}
-            onSave={handleCategorySaved}
-          />
-        </Modal>
       </div>
     </DashboardLayout>
   );

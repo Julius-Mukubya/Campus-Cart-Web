@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import Button from '../../components/Button';
@@ -6,7 +7,8 @@ import Modal from '../../components/Modal';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import styles from './CategoryTable.module.css';
 
-const CategoryTable = ({ categories, onEdit, onRefresh }) => {
+const CategoryTable = ({ categories, onRefresh }) => {
+  const navigate = useNavigate();
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [newStatus, setNewStatus] = useState(false);
@@ -83,7 +85,7 @@ const CategoryTable = ({ categories, onEdit, onRefresh }) => {
                     {category.description || 'No description'}
                   </div>
                 </td>
-                <td>{category.order}</td>
+                <td>{category.sortOrder || category.order || '-'}</td>
                 <td>{category.productCount || 0}</td>
                 <td>
                   <span 
@@ -95,26 +97,51 @@ const CategoryTable = ({ categories, onEdit, onRefresh }) => {
                 </td>
                 <td>
                   <div className={styles.actions}>
-                    <Button 
-                      variant="secondary" 
-                      onClick={() => onEdit(category)}
+                    <button
+                      className={styles.actionBtn}
+                      onClick={() => navigate(`/categories/${category.id}`)}
+                      title="View details"
                     >
-                      Edit
-                    </Button>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        <circle cx="12" cy="12" r="3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </button>
+                    
+                    <button
+                      className={styles.actionBtn}
+                      onClick={() => navigate(`/categories/${category.id}/edit`)}
+                      title="Edit category"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </button>
+
                     {category.isActive ? (
-                      <Button 
-                        variant="secondary" 
+                      <button
+                        className={`${styles.actionBtn} ${styles.deactivateBtn}`}
                         onClick={() => handleStatusChange(category, false)}
+                        title="Deactivate category"
                       >
-                        Deactivate
-                      </Button>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <circle cx="12" cy="12" r="10" strokeWidth="2"/>
+                          <line x1="15" y1="9" x2="9" y2="15" strokeWidth="2" strokeLinecap="round"/>
+                          <line x1="9" y1="9" x2="15" y2="15" strokeWidth="2" strokeLinecap="round"/>
+                        </svg>
+                      </button>
                     ) : (
-                      <Button 
-                        variant="secondary" 
+                      <button
+                        className={`${styles.actionBtn} ${styles.activateBtn}`}
                         onClick={() => handleStatusChange(category, true)}
+                        title="Activate category"
                       >
-                        Activate
-                      </Button>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                          <polyline points="22 4 12 14.01 9 11.01" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                      </button>
                     )}
                   </div>
                 </td>
